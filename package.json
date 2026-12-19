@@ -2,7 +2,7 @@
   "name": "wenshu-ai-editor",
   "version": "1.0.0",
   "private": true,
-  "description": "WenShu — Cross-app AI live inline diff editor with Document Studio & Desktop Pet Thought-Cloud Overlay",
+  "description": "WenShu — Cross-app AI inline diff editor, long-context memory, safe mirror editing & multi-format document workbench for Windows",
   "author": "WenShu Contributors",
   "main": "packages/overlay/src/main.cjs",
   "license": "MIT",
