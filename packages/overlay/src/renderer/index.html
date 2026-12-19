@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- @updated 2026-12-19 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>文枢 · 贴边改稿</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="../studio/themes.css" />
+</head>
+<body>
+  <!-- Collapsed Docked Mini-Tab (34x96, zero obstruction) -->
+  <button id="dock-tab" class="dock-tab hidden" title="展开文枢贴边改稿抽屉">
+    <span class="dock-arrow">◀</span>
+    <span class="dock-text">文枢改稿</span>
+  </button>
+
+  <div id="main-shell" class="shell">
+    <!-- Draggable Compact Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="dot" id="health-dot"></span>
+        <span class="pill" id="source-pill" title="当前跟随的文档与项目">就绪</span>
+      </div>
+      <div class="topbar-right no-drag">
+        <select id="provider-select" class="select compact" title="切换 AI 引擎"></select>
+        <select id="model-select" class="select compact" title="切换 Antigravity 模型">
+          <option value="gemini-4-neon-high">Neon</option>
+          <option value="claude-opus-5-5-high">Opus</option>
+          <option value="claude-sonnet-5-5-high">Sonnet</option>
+          <option value="gemini-4-carbon-high">Carbon</option>
+        </select>
+        <button id="btn-studio" class="icon-btn" title="打开项目与设定库工作台">🏠</button>
+        <button id="btn-collapse" class="icon-btn" title="收起为文档右侧迷你耳标">»</button>
+        <button id="btn-close" class="icon-btn" title="关闭跟随 (Esc)">✕</button>
+      </div>
+    </header>
+
+    <!-- Creation Mode & Full-Document Cache Bar -->
+    <div class="context-bar">
+      <div class="mode-row">
+        <div class="mode-tabs">
+          <select id="mode-select" class="select compact" style="max-width:130px;" title="自动跟随当前项目类型，也可临时手动切换创作模式">
+            <option value="novel">📖 小说</option>
+            <option value="paper">🎓 论文</option>
+            <option value="script">🎬 剧本与口播</option>
+            <option value="report">📊 报告与方案</option>
+            <option value="article">📝 文章与专栏</option>
+            <option value="other">📦 其他 / 自定义</option>
+          </select>
+        </div>
+        <div class="mode-tools">
+          <label class="mini-toggle" title="改稿时挂载已缓存的全文与设定记忆">
+            <input type="checkbox" id="context-toggle" checked />
+            <span>🧠</span>
+          </label>
+          <button id="btn-pick-doc" class="mini-btn" title="手动选文档">📄</button>
+          <button id="btn-pick-settings" class="mini-btn" title="切换设定库目录">📚</button>
+        </div>
+      </div>
+      <div class="cache-row">
+        <div class="cache-info">
+          <span id="cache-dot" class="cache-dot"></span>
+          <span id="cache-label" class="cache-label">检测记忆缓存…</span>
+        </div>
+        <div class="cache-actions">
+          <label class="mini-toggle" title="首次改稿若未缓存，自动先通读全文与设定">
+            <input type="checkbox" id="auto-warmup-toggle" checked />
+            <span>自动</span>
+          </label>
+          <button id="btn-view-digest" class="mini-btn hidden">理解</button>
+          <button id="btn-warmup" class="mini-btn accent">⚡通读</button>
+        </div>
+      </div>
+      <div id="digest-panel" class="digest-panel hidden">
+        <div class="digest-head">
+          <span id="digest-meta" class="muted">AI 全文理解档案</span>
+          <div class="digest-head-actions">
+            <button id="btn-clear-cache" class="link-btn">清除</button>
+            <button id="btn-close-digest" class="link-btn">收起</button>
+          </div>
+        </div>
+        <div id="digest-body" class="digest-body"></div>
+      </div>
+    </div>
+
+    <!-- Engine Warning Banner -->
+    <div id="provider-banner" class="banner hidden">
+      <span id="provider-banner-text"></span>
+      <div class="banner-actions">
+        <button id="btn-copy-install" class="mini-btn hidden">复制命令</button>
+        <button id="btn-switch-mock" class="mini-btn">切演示</button>
+      </div>
+    </div>
+
+    <!-- Compact Selected Text Preview -->
+    <section class="section">
+      <!-- @mod 2026-12-19 -->
+      <div class="section-head">
+        <span><span id="source-mode-label">选中原文</span> <span id="char-count" class="muted"></span></span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-live-sync" class="live-pill" title="开启后在文档里划选文字自动实时填入，取消选中自动清空（点悬浮窗输入要求时自动锁定不误清）">⚡ 实时划词: 关</button>
+          <button id="btn-toggle-source" class="link-btn">折叠</button>
+        </div>
+      </div>
+      <textarea id="source-text" class="source-box" rows="2" placeholder="在文档选中文字按 Alt+Q 自动抓取…"></textarea>
+    </section>
+
+    <!-- Presets + Instruction Input -->
+    <section class="section">
+      <div id="preset-row" class="preset-row"></div>
+      <div class="prompt-row">
+        <textarea id="instruction-input" class="prompt-input" rows="2" placeholder="修改要求（Enter 发送）…"></textarea>
+        <button id="btn-run" class="primary-btn">改写</button>
+        <button id="btn-stop" class="danger-btn hidden">停</button>
+      </div>
+    </section>
+
+    <!-- Live Streaming Diff Area -->
+    <section class="diff-section">
+      <div class="section-head">
+        <div class="view-tabs">
+          <button id="tab-diff" class="view-tab active">Diff</button>
+          <button id="tab-clean" class="view-tab">新版</button>
+          <span id="turn-badge" class="pill hidden"></span>
+        </div>
+        <span id="stream-status" class="muted status-ellipsis">等待指令…</span>
+      </div>
+      <div id="diff-output" class="diff-box">
+        <div class="placeholder">输入要求后，这里实时展示红绿修改对比…</div>
+      </div>
+    </section>
+
+    <!-- Compact Bottom Action Bar -->
+    <footer class="footer">
+      <div class="footer-left">
+        <button id="btn-accept" class="success-btn" disabled>✓ 接受替换</button>
+        <button id="btn-refine" class="ghost-btn" disabled>✎ 追改</button>
+      </div>
+      <div class="footer-right">
+        <button id="btn-undo" class="ghost-btn hidden" title="撤回上次替换">↶ 撤回</button>
+        <button id="btn-copy" class="ghost-btn" disabled title="复制新版">📋</button>
+        <button id="btn-config" class="ghost-btn" title="配置">⚙</button>
+        <button id="btn-cancel" class="ghost-btn hidden">放弃</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./context-panel.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

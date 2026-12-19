@@ -1,0 +1,31 @@
+{
+  "id": "bilingual-polish-kit",
+  "name": "双语润色与术语增强包",
+  "icon": "🌐",
+  "version": "1.0.0",
+  "author": "文枢内置",
+  "builtin": true,
+  "enabled": false,
+  "description": "启用后在 Alt+Q 悬浮窗注入「中英双语对照」与「专业术语统一」两个快捷改稿按钮。",
+  "modes": [
+    "paper",
+    "report",
+    "article",
+    "other"
+  ],
+  "capabilities": [
+    "overlay-preset"
+  ],
+  "overlayPresets": [
+    {
+      "label": "🌐 双语对照",
+      "instruction": "保留中文原段并在其下方紧跟一段地道严谨的英文对应译文，术语准确一致。"
+    },
+    {
+      "label": "🔤 术语统一",
+      "instruction": "检查并统一选中段落中的中英文专业术语、大小写与缩写口径，不改动原意。"
+    }
+  ],
+  "extraSystemPrompt": "",
+  "entry": ""
+}

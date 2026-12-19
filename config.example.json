@@ -1,0 +1,62 @@
+{
+  "port": 18923,
+  "host": "127.0.0.1",
+  "hotkey": "Alt+Q",
+  "overlayStyle": "classic",
+  "activePetId": "deepseek",
+  "petSize": 144,
+  "petBubbleWidth": 400,
+  "petBubbleHeight": 276,
+  "petAutoSwitchByProvider": false,
+  "defaultProvider": "agy",
+  "workspaceDir": "",
+  "contextFiles": [],
+  "maxContextChars": 3500,
+  "providers": {
+    "agy": {
+      "type": "agy-cli",
+      "label": "Antigravity (agy CLI)",
+      "command": "agy",
+      "model": "",
+      "extraArgs": [],
+      "timeoutMs": 120000
+    },
+    "openai": {
+      "type": "openai-api",
+      "label": "OpenAI / DeepSeek 兼容 API",
+      "baseUrl": "https://api.openai.com/v1",
+      "apiKeyEnv": "OPENAI_API_KEY",
+      "apiKey": "",
+      "model": "gpt-4o-mini",
+      "timeoutMs": 60000
+    },
+    "claude-code": {
+      "type": "cli-generic",
+      "label": "Claude Code CLI",
+      "command": "claude",
+      "args": ["-p", "{prompt}", "--output-format", "stream-json"],
+      "streamFormat": "stream-json",
+      "timeoutMs": 120000
+    },
+    "codex": {
+      "type": "cli-generic",
+      "label": "OpenAI Codex CLI",
+      "command": "codex",
+      "args": ["exec", "{prompt}"],
+      "streamFormat": "text",
+      "timeoutMs": 120000
+    },
+    "mock": {
+      "type": "mock",
+      "label": "离线演示引擎 (Mock)",
+      "delayMs": 35
+    }
+  },
+  "presets": [
+    { "label": "精简去水", "instruction": "删掉冗余副词和水词，保留原意，让节奏更干脆利落。" },
+    { "label": "增强画面感", "instruction": "把抽象心理描写改成具体动作、感官与环境细节，更有代入感。" },
+    { "label": "润色对话", "instruction": "让这段人物对话更口语化、有性格棱角，去掉翻译腔和说教感。" },
+    { "label": "压迫紧张感", "instruction": "拉高场景紧张感与压迫感，句式短促有力。" },
+    { "label": "纠错通顺", "instruction": "仅修正错别字、语病与别扭措辞，尽量保持原句风格。" }
+  ]
+}

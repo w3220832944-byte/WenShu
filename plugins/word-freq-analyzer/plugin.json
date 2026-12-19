@@ -1,0 +1,23 @@
+{
+  "id": "word-freq-analyzer",
+  "name": "人物出场与对话占比分析器",
+  "icon": "📊",
+  "version": "1.1.0",
+  "author": "文枢内置",
+  "builtin": true,
+  "enabled": true,
+  "description": "秒算全文对话占比、平均句长、超长段预警与高频词 Top10（去停用词），帮作者控节奏。",
+  "modes": [
+    "novel",
+    "script",
+    "article",
+    "paper",
+    "other"
+  ],
+  "capabilities": [
+    "doc-audit"
+  ],
+  "overlayPresets": [],
+  "extraSystemPrompt": "",
+  "entry": "index.js"
+}

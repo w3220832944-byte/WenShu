@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<!-- @updated 2026-12-19 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>文枢 · 萌宠漫画气泡悬浮窗</title>
+  <link rel="stylesheet" href="../studio/themes.css" />
+  <link rel="stylesheet" href="./pet.css" />
+</head>
+<body>
+  <div id="pet-scene" class="pet-scene is-collapsed side-top">
+    <!-- Compact Manga Thought-Cloud Bubble (2-Stage: Compose ↔ Result) -->
+    <div id="bubble-wrap" class="bubble-wrap pet-interactive hidden">
+      <div id="main-shell" class="comic-bubble stage-compose">
+        <div class="bubble-inner">
+          <!-- Whisper-Light Single-Row Comic Header (Draggable) -->
+          <header id="bubble-drag-bar" class="bubble-topbar" title="按住空白处拖动悬浮窗">
+            <div class="topbar-left">
+              <span class="dot" id="health-dot"></span>
+              <span id="pet-speaker-tag" class="speaker-tag" title="点击切换桌宠">DeepSeek</span>
+              <span id="source-pill" class="doc-hint" title="当前文档与项目">就绪</span>
+            </div>
+            <div class="topbar-right">
+              <button id="btn-back-compose" class="mini-pill-btn result-only" title="返回修改输入要求">← 改要求</button>
+              <button id="btn-live-sync" class="live-pill compose-only" title="开启后划选文字自动实时填入">⚡划词:关</button>
+              <button id="btn-toggle-drawer" class="icon-btn" title="引擎、模式与记忆设置">⚙</button>
+              <button id="btn-collapse" class="icon-btn" title="收起为文档侧边迷你桌宠">⌄</button>
+              <button id="btn-close" class="icon-btn" title="关闭悬浮窗 (Esc)">✕</button>
+            </div>
+          </header>
+
+          <!-- Floating Popover Drawer (Keeps main manga bubble ultra-clean!) -->
+          <div id="pet-settings-drawer" class="settings-popover hidden">
+            <div class="popover-row">
+              <span class="muted">AI 引擎</span>
+              <select id="provider-select" class="select engine-select" title="切换 AI 引擎"></select>
+              <select id="model-select" class="select model-select hidden" title="切换 Antigravity 模型">
+                <option value="gemini-4-neon-high">Neon</option>
+                <option value="claude-opus-5-5-high">Opus</option>
+                <option value="claude-sonnet-5-5-high">Sonnet</option>
+                <option value="gemini-4-carbon-high">Carbon</option>
+              </select>
+            </div>
+            <div class="popover-row">
+              <span class="muted">创作模式</span>
+              <select id="mode-select" class="select" style="flex:1;" title="创作模式">
+                <option value="novel">📖 小说</option>
+                <option value="paper">🎓 论文</option>
+                <option value="script">🎬 剧本与口播</option>
+                <option value="report">📊 报告与方案</option>
+                <option value="article">📝 文章与专栏</option>
+                <option value="other">📦 其他 / 自定义</option>
+              </select>
+              <label class="mini-toggle" title="改稿时挂载已缓存的全文与设定记忆">
+                <input type="checkbox" id="context-toggle" checked />
+                <span>🧠记忆</span>
+              </label>
+            </div>
+            <div class="popover-row cache-strip">
+              <div class="cache-info">
+                <span id="cache-dot" class="cache-dot"></span>
+                <span id="cache-label" class="cache-label">检测记忆缓存…</span>
+              </div>
+              <label class="mini-toggle" title="首次改稿若未缓存，自动先通读全文与设定">
+                <input type="checkbox" id="auto-warmup-toggle" checked />
+                <span>自动</span>
+              </label>
+              <button id="btn-view-digest" class="mini-btn hidden">理解</button>
+              <button id="btn-warmup" class="mini-btn accent">⚡通读</button>
+            </div>
+            <div id="digest-panel" class="digest-panel hidden">
+              <div class="digest-head">
+                <span id="digest-meta" class="muted">AI 全文理解档案</span>
+                <div class="digest-head-actions">
+                  <button id="btn-clear-cache" class="link-btn">清除</button>
+                  <button id="btn-close-digest" class="link-btn">收起</button>
+                </div>
+              </div>
+              <div id="digest-body" class="digest-body"></div>
+            </div>
+            <div class="popover-actions">
+              <button id="btn-pet-cycle" class="mini-btn">🐾 换桌宠</button>
+              <button id="btn-pick-doc" class="mini-btn">📄 选文档</button>
+              <button id="btn-pick-settings" class="mini-btn">📚 设定库</button>
+              <button id="btn-studio" class="mini-btn">🏠 工作台</button>
+              <button id="btn-config" class="mini-btn" title="打开 config.json">配置文件</button>
+            </div>
+            <!-- @mod 2026-12-19 Open-source attribution & one-click GitHub Star CTA -->
+            <div id="pet-source-strip" class="popover-credit-row">
+              <span id="pet-source-label" class="muted source-ellipsis">开源形象来源：lokicorvus/crosspet</span>
+              <button id="btn-pet-star" type="button" class="star-pill-btn" title="前往 GitHub 原仓库点亮 Star 支持原作者">⭐ 去 GitHub 点亮 Star</button>
+            </div>
+          </div>
+
+          <!-- Engine Warning Banner -->
+          <div id="provider-banner" class="banner hidden">
+            <span id="provider-banner-text"></span>
+            <div class="banner-actions">
+              <button id="btn-copy-install" class="mini-btn hidden">复制命令</button>
+              <button id="btn-switch-mock" class="mini-btn">切演示</button>
+            </div>
+          </div>
+
+          <!-- ==================== STAGE A: COMPOSE (改稿输入态) ==================== -->
+          <div id="compose-view" class="stage-panel compose-only">
+            <div id="refine-hint" class="refine-hint hidden">
+              <span>✎ 正在基于当前结果继续追改</span>
+              <button id="btn-cancel-refine" class="link-btn">返回查看结果</button>
+            </div>
+
+            <section id="source-section" class="section">
+              <div class="section-head">
+                <span><span id="source-mode-label">选中原文</span> <span id="char-count" class="muted"></span></span>
+                <button id="btn-toggle-source" class="link-btn">折叠</button>
+              </div>
+              <textarea id="source-text" class="source-box" rows="2" placeholder="划选文字自动填入，或留空直接下方输入要求创作…"></textarea>
+            </section>
+
+            <div id="preset-row" class="preset-row"></div>
+
+            <div class="prompt-row">
+              <textarea id="instruction-input" class="prompt-input" rows="2" placeholder="告诉我你想怎么改（Enter 发送）…"></textarea>
+              <button id="btn-run" class="primary-btn">改写</button>
+            </div>
+          </div>
+
+          <!-- ==================== STAGE B: RESULT (输出成品态) ==================== -->
+          <div id="result-view" class="stage-panel result-only">
+            <div class="result-meta-bar">
+              <div class="view-tabs">
+                <button id="tab-diff" class="view-tab active">Diff</button>
+                <button id="tab-clean" class="view-tab">新版</button>
+                <span id="turn-badge" class="turn-pill hidden"></span>
+              </div>
+              <span id="stream-status" class="muted status-ellipsis">思考中…</span>
+            </div>
+
+            <div id="diff-output" class="diff-box">
+              <div class="placeholder">正在构思中…</div>
+            </div>
+
+            <footer class="footer">
+              <div class="footer-left">
+                <button id="btn-stop" class="danger-btn hidden">■ 停止</button>
+                <button id="btn-accept" class="success-btn" disabled>✓ 接受替换</button>
+                <button id="btn-refine" class="ghost-btn" disabled>✎ 追改</button>
+              </div>
+              <div class="footer-right">
+                <button id="btn-undo" class="ghost-btn hidden" title="撤回上次替换">↶ 撤回</button>
+                <button id="btn-copy" class="ghost-btn" disabled title="复制新版">📋</button>
+                <button id="btn-cancel" class="ghost-btn hidden">放弃</button>
+              </div>
+            </footer>
+          </div>
+
+          <!-- Subtle Corner Resize Grip -->
+          <span class="resize-grip-corner" data-resize="se" title="按住拖拽调整气泡大小">◢</span>
+        </div>
+      </div>
+
+      <!-- 8-Way Edge & Corner Drag-Resize Handles -->
+      <div class="resize-handle rh-n" data-resize="n"></div>
+      <div class="resize-handle rh-s" data-resize="s"></div>
+      <div class="resize-handle rh-w" data-resize="w"></div>
+      <div class="resize-handle rh-e" data-resize="e"></div>
+      <div class="resize-handle rh-nw" data-resize="nw"></div>
+      <div class="resize-handle rh-ne" data-resize="ne"></div>
+      <div class="resize-handle rh-sw" data-resize="sw"></div>
+      <div class="resize-handle rh-se" data-resize="se"></div>
+
+      <!-- Manga Thought-Bubble Trail: 3 Growing Circles (小圈 → 中圈 → 大圈) -->
+      <div id="thought-trail" class="thought-trail" aria-hidden="true">
+        <span class="tb-circle tb-lg"></span>
+        <span class="tb-circle tb-md"></span>
+        <span class="tb-circle tb-sm"></span>
+      </div>
+    </div>
+
+    <!-- Interactive Pet Avatar Column -->
+    <div id="pet-column" class="pet-column">
+      <div id="pet-whisper" class="pet-whisper pet-interactive hidden">
+        <span id="pet-whisper-text"></span>
+      </div>
+
+      <div id="pet-fx" class="pet-fx hidden"></div>
+
+      <div id="pet-actor" class="pet-actor pet-interactive pose-idle" title="收起时单击展开漫画气泡 · 展开时单击摸头 · 按住拖拽 · 右键菜单">
+        <img id="pet-img" class="pet-media" alt="AI 桌宠" draggable="false" />
+        <video id="pet-video" class="pet-media hidden" autoplay loop muted playsinline></video>
+      </div>
+
+      <div id="pet-badge" class="pet-badge pet-interactive" title="右键打开快捷菜单">
+        <span id="pet-badge-dot" class="pet-badge-dot"></span>
+        <span id="pet-badge-name">DeepSeek</span>
+        <span id="pet-badge-state" class="pet-badge-state">待机</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fallback Context Menu -->
+  <div id="pet-ctx-menu" class="pet-ctx-menu pet-interactive hidden"></div>
+
+  <script src="./pet-stage.js"></script>
+  <script src="../renderer/context-panel.js"></script>
+  <script src="../renderer/app.js"></script>
+</body>
+</html>

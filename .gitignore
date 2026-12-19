@@ -1,0 +1,13 @@
+# @updated 2026-12-19
+node_modules/
+packages/*/node_modules/
+config.json
+*.log
+.DS_Store
+Thumbs.db
+dist/
+release/
+.data/
+.cache/
+projects/
+BUG_AUDIT_REPORT.md

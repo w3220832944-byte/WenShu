@@ -1,0 +1,22 @@
+{
+  "id": "novel-punct-cleaner",
+  "name": "网文标点与破折号净化器",
+  "icon": "🧹",
+  "version": "1.1.0",
+  "author": "文枢内置",
+  "builtin": true,
+  "enabled": true,
+  "description": "一键清除禁用破折号（——）、规范中文弯引号与多余空行，自动进安全镜像对比原稿。",
+  "modes": [
+    "novel",
+    "article",
+    "other"
+  ],
+  "capabilities": [
+    "doc-transform",
+    "doc-audit"
+  ],
+  "overlayPresets": [],
+  "extraSystemPrompt": "",
+  "entry": "index.js"
+}

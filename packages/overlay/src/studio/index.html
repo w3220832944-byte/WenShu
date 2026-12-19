@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<!-- @updated 2026-12-19 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>文枢 · WenShu</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles-ext.css" />
+  <link rel="stylesheet" href="./themes.css" />
+  <link rel="stylesheet" href="./theme-polish.css" />
+  <script src="./studio-theme.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Sidebar: Projects -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../../../../assets/wenshu-icon.png" alt="文枢" style="width:30px;height:30px;border-radius:7px;flex-shrink:0;" />
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="brand-title">文枢 <span style="font-size:11px;font-weight:500;color:var(--muted);">WenShu</span></span>
+            <span class="brand-dot" id="health-dot" title="本地引擎状态"></span>
+          </div>
+          <div class="brand-sub">文档中枢 · 记忆压缩 · 安全改稿</div>
+        </div>
+      </div>
+
+      <button id="btn-new-project" class="primary-btn full">＋ 新建项目</button>
+
+      <div class="sidebar-label">我的项目</div>
+      <div id="project-list" class="project-list"></div>
+
+      <div class="sidebar-footer">
+        <button id="btn-open-plugins" class="ghost-btn full">🧩 插件中心 · AI 造插件</button>
+        <button id="btn-open-config" class="ghost-btn full">⚙ 全局设置</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <header class="proj-header">
+        <div class="proj-title-wrap">
+          <button id="btn-toggle-sidebar" class="ghost-btn sidebar-toggle" title="折叠或展开左侧项目栏">☰</button>
+          <span id="proj-type-badge" class="type-badge">📖 小说</span>
+          <h1 id="proj-name" class="proj-name">正在加载项目…</h1>
+          <span id="proj-word-total" class="word-stat"></span>
+        </div>
+        <div class="proj-controls">
+          <select id="studio-provider" class="select compact-sel" title="AI 引擎"></select>
+          <select id="studio-model" class="select compact-sel" title="Antigravity 模型">
+            <option value="gemini-4-neon-high">Neon 主力</option>
+            <option value="claude-opus-5-5-high">Opus 精修</option>
+            <option value="claude-sonnet-5-5-high">Sonnet 均衡</option>
+            <option value="gemini-4-carbon-high">Carbon 极速</option>
+          </select>
+          <button id="btn-sync-files" class="ghost-btn icon-btn" title="刷新并同步本地文件 (F5)">↻</button>
+          <button id="btn-proj-more" class="ghost-btn icon-btn" title="更多操作（打开目录 / 切换主题 / 记忆压缩 / 移除项目）">⋯</button>
+        </div>
+      </header>
+
+      <div class="tabs-bar">
+        <div class="tabs">
+          <button id="tab-docs" class="tab active">📄 章节与文档 <span id="docs-count" class="badge">0</span></button>
+          <button id="tab-settings" class="tab"><span id="settings-tab-label">📚 设定库</span> <span id="settings-count" class="badge">0</span></button>
+          <button id="tab-history" class="tab">🕒 改稿历史</button>
+          <button id="tab-audit" class="tab">🩺 全篇体检</button>
+        </div>
+        <div class="tabs-right">
+          <input id="search-input" class="search-input" placeholder="🔍 搜文件名，回车搜全文…" />
+          <div id="studio-status" class="status-text"></div>
+        </div>
+      </div>
+
+      <div class="workspace-body">
+      <div class="workspace-left">
+
+      <!-- Docs Tab -->
+      <section id="panel-docs" class="tab-panel">
+        <div class="toolbar">
+          <div class="create-doc-bar">
+            <input id="new-doc-title" class="input" placeholder="输入新章/文档标题（留空直接生成）…" />
+            <select id="new-doc-ext" class="select compact-ext" title="新建文档格式">
+              <option value=".md">.md</option>
+              <option value=".docx">.docx</option>
+              <option value=".txt">.txt</option>
+              <option value=".fountain">.fountain</option>
+              <option value=".opml">.opml</option>
+              <option value=".tex">.tex</option>
+              <option value=".org">.org</option>
+              <option value=".html">.html</option>
+            </select>
+            <button id="btn-create-doc" class="primary-btn">＋ 新建第 1 章</button>
+            <button id="btn-docs-more" class="ghost-btn" title="导入已有文档或新建分卷">📥 导入 ▾</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div id="doc-filter-chips" class="filter-chips"></div>
+          <div class="toolbar-actions">
+            <select id="doc-sort-select" class="select" style="padding:3px 7px;font-size:11px;">
+              <option value="chapter">章号</option>
+              <option value="mtime">最近修改</option>
+              <option value="words">字数</option>
+              <option value="name">名称</option>
+              <option value="ext">类型</option>
+            </select>
+            <button id="btn-toggle-batch" class="ghost-btn mini" title="开启或关闭多选批量操作">☑ 批量</button>
+          </div>
+        </div>
+        <div id="batch-bar" class="batch-bar hidden">
+          <span id="batch-count">已选 0 项</span>
+          <div class="toolbar-actions">
+            <button id="btn-select-all-docs" class="ghost-btn mini">全选</button>
+            <button id="btn-batch-warm" class="ghost-btn mini">⚡ 批量通读</button>
+            <button id="btn-batch-tag" class="ghost-btn mini">🏷️ 打标签</button>
+            <select id="batch-status-sel" class="select" style="padding:2px 6px;font-size:11px;">
+              <option value="">改状态…</option>
+              <option value="draft">草稿</option>
+              <option value="review">审校中</option>
+              <option value="final">已定稿</option>
+            </select>
+            <button id="btn-batch-remove" class="danger-ghost-btn mini">移出</button>
+            <button id="btn-batch-clear" class="ghost-btn mini">退出批量</button>
+          </div>
+        </div>
+        <div id="mirror-banner" class="mirror-banner hidden"></div>
+        <div id="docs-list" class="item-list"></div>
+      </section>
+
+      <!-- Settings Tab -->
+      <section id="panel-settings" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="settings-path-info">
+            <span class="muted">设定库目录：</span>
+            <code id="settings-dir-text" class="path-code">未绑定</code>
+          </div>
+          <div class="toolbar-actions">
+            <button id="btn-import-settings-folder" class="primary-btn">📂 绑定目录</button>
+            <button id="btn-import-settings-files" class="ghost-btn">追加文件</button>
+            <button id="btn-unbind-settings" class="danger-ghost-btn" title="解绑当前设定目录（不删硬盘文件）">解绑</button>
+          </div>
+        </div>
+        <div id="mem-bar" class="mem-bar">
+          <div id="mem-summary">🧠 记忆压缩：未压缩设定库 · 对话满 6 轮自动瘦身</div>
+          <div class="toolbar-actions">
+            <button id="btn-compress-settings" class="ghost-btn mini">🗜️ 压缩设定记忆</button>
+            <button id="btn-view-proj-mem" class="ghost-btn mini hidden">查看压缩记忆</button>
+            <button id="btn-compact-sessions" class="ghost-btn mini">🧹 瘦身会话</button>
+          </div>
+        </div>
+        <div id="settings-list" class="item-list"></div>
+      </section>
+
+      <!-- Full-text Search Results Panel -->
+      <section id="panel-search" class="tab-panel hidden">
+        <div class="toolbar">
+          <strong id="search-summary">全文检索结果</strong>
+          <button id="btn-close-search" class="ghost-btn mini">返回列表</button>
+        </div>
+        <div id="search-results-list" class="item-list"></div>
+      </section>
+
+      <!-- Edit History Tab -->
+      <section id="panel-history" class="tab-panel hidden">
+        <div class="toolbar">
+          <div class="muted">每次 AI 实时改稿自动保留全文快照，支持查看红绿 Diff 与一键回滚</div>
+          <button id="btn-refresh-history" class="ghost-btn mini">↻ 刷新历史</button>
+        </div>
+        <div id="history-list" class="item-list"></div>
+      </section>
+
+      <!-- AI Audit & Paper Format Check Tab -->
+      <section id="panel-audit" class="tab-panel hidden">
+        <div class="toolbar">
+          <select id="audit-doc-select" class="select" style="flex:1;min-width:200px;"></select>
+          <div class="toolbar-actions">
+            <button id="btn-paper-format-check" class="ghost-btn" title="本地秒检 GB/T 7713.1 结构、GB/T 7714 参考文献、AIGC 痕迹与零宽水印（零 Token 消耗）">📐 一键校对格式</button>
+            <button id="btn-paper-format-fix" class="ghost-btn hidden" title="在安全镜像中自动清除零宽水印、修正中英文标点与参考文献标点，原稿不动">✨ 自动修格式（进镜像）</button>
+            <button id="btn-run-audit" class="primary-btn">🩺 AI 深度体检</button>
+          </div>
+        </div>
+        <div id="audit-status" class="muted">支持 0 Token 秒检「GB/T 7714 论文格式 / AIGC 套话 / 隐形水印」，或结合设定库执行 AI 深度体检。</div>
+        <div id="audit-results" class="item-list"></div>
+      </section>
+
+      <!-- Visual Config Center (Global App Settings) -->
+      <section id="panel-config" class="tab-panel hidden">
+        <div class="toolbar" style="border-bottom:1px solid var(--border);padding-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btn-back-from-config" class="ghost-btn">← 返回项目</button>
+            <strong style="font-size:14px;">⚙ 全局设置（主题 · AI 引擎 · 快捷键 · 自定义模板）</strong>
+          </div>
+          <span class="muted">按 Esc 或点击左侧任意项目也可返回</span>
+        </div>
+        <div id="config-center-root" class="settings-grid"></div>
+      </section>
+
+      <!-- Plugin Center & AI Plugin Studio -->
+      <section id="panel-plugins" class="tab-panel hidden">
+        <div class="toolbar" style="border-bottom:1px solid var(--border);padding-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btn-back-from-plugins" class="ghost-btn">← 返回项目</button>
+            <strong style="font-size:14px;">🧩 文枢插件中心 · 让 AI 帮你写插件</strong>
+          </div>
+          <div class="toolbar-actions">
+            <button id="btn-new-plugin-manual" class="ghost-btn mini">＋ 手动新建</button>
+            <button id="btn-open-plugins-dir" class="ghost-btn mini">📁 插件目录</button>
+          </div>
+        </div>
+        <div class="cfg-section" style="flex-shrink:0;">
+          <h3>🤖 一句话让 AI 帮你写插件（自动校验语法并热安装，无需重启）</h3>
+          <textarea id="ai-plugin-req" class="input" rows="2" style="resize:vertical;line-height:1.5;" placeholder="描述你想要的插件，例如：把文档里所有英文引号转成中文弯引号并统计超300字的长段；或在悬浮窗加一个「扩写环境描写」快捷指令…"></textarea>
+          <div class="toolbar" style="gap:8px;">
+            <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:180px;">
+              <span class="muted" style="white-space:nowrap;">试运行目标文档：</span>
+              <select id="plugin-target-doc" class="select" style="flex:1;min-width:140px;padding:3px 7px;font-size:12px;"></select>
+            </div>
+            <button id="btn-ai-gen-plugin" class="primary-btn">✨ AI 生成并安装插件</button>
+          </div>
+          <pre id="ai-plugin-log" class="diff-box hidden" style="max-height:110px;margin-top:0;"></pre>
+        </div>
+        <div id="plugin-run-output" class="cfg-section hidden" style="flex-shrink:0;max-height:200px;overflow-y:auto;"></div>
+        <div id="plugins-list" class="item-list"></div>
+      </section>
+
+      <!-- @mod 2026-12-19 Add stop button to Live AI Digest Drawer -->
+      <!-- Live AI Digest Drawer -->
+      <div id="digest-drawer" class="digest-drawer hidden">
+        <div class="drawer-head">
+          <strong id="drawer-title">AI 全文与设定理解档案</strong>
+          <div class="toolbar-actions">
+            <button id="btn-stop-drawer" class="danger-ghost-btn mini hidden">停止</button>
+            <button id="btn-close-drawer" class="ghost-btn mini">收起</button>
+          </div>
+        </div>
+        <div id="drawer-body" class="drawer-body"></div>
+      </div>
+      </div><!-- /workspace-left -->
+
+      <!-- Right Preview Pane (Collapsed by default, opens on click) -->
+      <aside id="preview-pane" class="preview-pane hidden">
+        <div class="preview-head">
+          <div id="preview-title" class="preview-title">点击左侧文档预览</div>
+          <button id="btn-close-preview" class="ghost-btn mini">✕</button>
+        </div>
+        <div id="preview-meta" class="preview-meta">支持 MD / TXT / Word / Excel / PPT / PDF 纯文本预览与字数统计</div>
+        <div id="preview-actions" class="preview-actions hidden"></div>
+        <div id="preview-body" class="preview-body muted">选中左侧任意章节或设定文件，即可在此快速预览全文、查看精确中文字数、一键通读或全篇体检。</div>
+      </aside>
+      </div><!-- /workspace-body -->
+    </main>
+  </div>
+
+  <!-- Create Project Modal -->
+  <div id="modal-new-proj" class="modal hidden">
+    <div class="modal-card">
+      <h2>新建创作项目</h2>
+      <label class="field">
+        <span>项目名称</span>
+        <input id="mp-name" class="input" placeholder="例如：星际厨神 / 2026 年度述职报告 / 产品发布会演讲稿" />
+      </label>
+      <label class="field">
+        <span>创作类型</span>
+        <select id="mp-type" class="select full">
+          <option value="novel">📖 小说创作（自动识别第几章 + 挂载全套设定库）</option>
+          <option value="speech">🎤 演讲稿（通读全稿掌握听众与情绪曲线）</option>
+          <option value="report">📊 报表 / 分析报告（锁死数据口径与汇报结论）</option>
+          <option value="article">📝 通用文章 / 专栏（统一全文语气与结构）</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>设定库 / 参考资料文件夹（可选，新建后也可随时导入）</span>
+        <div class="row-input">
+          <input id="mp-settings-dir" class="input" placeholder="留空则自动在项目内创建空设定库" />
+          <button id="btn-mp-pick-settings" class="ghost-btn">浏览…</button>
+        </div>
+      </label>
+      <!-- @mod 2026-12-19 -->
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span id="mp-prompt-label">专属提示词（可选；选「📦 其他 / 自定义」时直接替代内置提示词）</span>
+          <button type="button" id="btn-mp-ai-toggle" class="ghost-btn mini" style="white-space:nowrap;">✨ AI 帮写</button>
+        </div>
+        <div id="mp-ai-box" class="hidden" style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);">
+          <div class="row-input">
+            <input id="mp-ai-desc" class="input" placeholder="一句话描述你的项目（如：悬疑口播脚本，短句快节奏、多反问、结尾留钩子）…" />
+            <button type="button" id="btn-mp-ai-run" class="primary-btn" style="padding:4px 10px;font-size:12px;">✨ 生成</button>
+          </div>
+          <div id="mp-ai-status" class="muted" style="font-size:11px;">输入项目描述后点「生成」（Enter 也可），AI 会结合项目名与类型流式写入下方提示词框。</div>
+        </div>
+        <textarea id="mp-custom-prompt" class="input" rows="4" style="resize:vertical;line-height:1.5;" placeholder="例如：你是资深法务合同审核顾问，专注排查违约风险与权责失衡，改写保持法律条文严谨措辞…（留空则使用所选分类自带提示词）"></textarea>
+      </div>
+      <div id="mp-save-tpl-wrap" style="display:flex;flex-direction:column;gap:6px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+          <input type="checkbox" id="mp-save-as-tpl" />
+          <span>同时将这套提示词存为新分类模板（下次新建直接出现在左侧分类栏）</span>
+        </label>
+        <div id="mp-tpl-extra" class="row-input hidden">
+          <input id="mp-tpl-icon" class="input" style="max-width:56px;" value="✨" placeholder="图标" />
+          <input id="mp-tpl-name" class="input" placeholder="新分类模板名称（如：法律合同 / 游戏文案 / 产品PRD）" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-mp-cancel" class="ghost-btn">取消</button>
+        <button id="btn-mp-submit" class="primary-btn">创建项目</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Project Custom Prompt Modal -->
+  <!-- @mod 2026-12-19 -->
+  <div id="modal-custom-prompt" class="modal hidden">
+    <div class="modal-card" style="width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h2 id="mcp-title">🧠 编辑项目专属提示词</h2>
+        <button type="button" id="btn-mcp-ai-toggle" class="ghost-btn mini">✨ AI 帮写</button>
+      </div>
+      <div class="muted">填写后，本项目内的通读、贴边改稿与全篇体检将完全遵循你的提示词（留空则恢复使用分类默认提示词）。</div>
+      <div id="mcp-ai-box" class="hidden" style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);">
+        <div class="row-input">
+          <input id="mcp-ai-desc" class="input" placeholder="描述你想让 AI 遵循的风格、受众、节奏或禁忌…" />
+          <button type="button" id="btn-mcp-ai-run" class="primary-btn" style="padding:4px 10px;font-size:12px;">✨ 生成</button>
+        </div>
+        <div id="mcp-ai-status" class="muted" style="font-size:11px;">点「生成」即可按描述自动编写或优化下方专属提示词。</div>
+      </div>
+      <textarea id="mcp-input" class="input" rows="5" style="resize:vertical;line-height:1.6;" placeholder="写下你希望 AI 扮演的角色、文风要求、红线禁忌…"></textarea>
+      <div class="modal-actions">
+        <button id="mcp-clear" class="danger-ghost-btn" style="margin-right:auto;">清空恢复默认</button>
+        <button id="mcp-cancel" class="ghost-btn">取消</button>
+        <button id="mcp-save" class="primary-btn">保存提示词</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Modal -->
+  <div id="modal-rename" class="modal hidden">
+    <div class="modal-card" style="width:380px;">
+      <h2 id="mr-title">重命名</h2>
+      <input id="mr-input" class="input" />
+      <div class="modal-actions">
+        <button id="mr-cancel" class="ghost-btn">取消</button>
+        <button id="mr-ok" class="primary-btn">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal (Replaces native window.confirm) -->
+  <div id="modal-confirm" class="modal hidden">
+    <div class="modal-card" style="width:400px;">
+      <h2 id="mc-title">确认操作</h2>
+      <div id="mc-msg" style="font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;"></div>
+      <div class="modal-actions">
+        <button id="mc-cancel" class="ghost-btn">取消</button>
+        <button id="mc-ok" class="primary-btn">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mirror Diff Modal -->
+  <div id="modal-mirror-diff" class="modal hidden">
+    <div class="modal-card" style="width:min(760px,92vw);max-height:82vh;">
+      <h2 id="mmd-title">🔍 镜像 vs 原稿对比</h2>
+      <div id="mmd-warn" class="hidden" style="background:rgba(220,38,38,0.12);border:1px solid rgba(220,38,38,0.4);color:var(--danger, #dc2626);border-radius:7px;padding:7px 10px;font-size:12px;"></div>
+      <div id="mmd-body" class="diff-box" style="max-height:54vh;min-height:140px;font-size:12.5px;"></div>
+      <div class="modal-actions">
+        <button id="mmd-cancel" class="ghost-btn">关闭</button>
+        <button id="mmd-open-mirror" class="ghost-btn">📝 继续编辑镜像</button>
+        <button id="mmd-commit" class="primary-btn">✅ 确认替换原稿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plugin Code Editor Modal -->
+  <div id="modal-plugin-editor" class="modal hidden">
+    <div class="modal-card" style="width:min(680px,92vw);max-height:86vh;">
+      <h2 id="pe-title">📝 编辑插件</h2>
+      <div class="row-input">
+        <input id="pe-icon" class="input" style="max-width:56px;" placeholder="图标" />
+        <input id="pe-name" class="input" placeholder="插件名称" />
+        <input id="pe-id" class="input" style="max-width:170px;" placeholder="英文ID (如 my-tool)" />
+      </div>
+      <input id="pe-desc" class="input" placeholder="插件简介" />
+      <input id="pe-prompt" class="input" placeholder="可选：启用时附加给 AI 改稿的提示词增强" />
+      <textarea id="pe-code" class="input" rows="10" style="font-family:Consolas,monospace;font-size:12px;line-height:1.5;resize:vertical;"></textarea>
+      <div class="modal-actions">
+        <button id="pe-cancel" class="ghost-btn">取消</button>
+        <button id="pe-save" class="primary-btn">校验并保存热加载</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./context-menu.js"></script>
+  <script src="./studio-plugins.js"></script>
+  <script src="./studio-mirrors.js"></script>
+  <script src="./studio-preview.js"></script>
+  <script src="./studio-docs.js"></script>
+  <script src="./studio-history.js"></script>
+  <script src="./studio-audit.js"></script>
+  <!-- @mod 2026-12-19 Desktop Pet settings gallery & custom pet importer -->
+  <script src="./studio-pets.js"></script>
+  <script src="./studio-settings.js"></script>
+  <script src="./studio-actions.js"></script>
+  <script src="./studio.js"></script>
+</body>
+</html>

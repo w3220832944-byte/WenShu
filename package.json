@@ -1,0 +1,70 @@
+{
+  "name": "wenshu-ai-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WenShu — Cross-app AI live inline diff editor with Document Studio & Desktop Pet Thought-Cloud Overlay",
+  "author": "WenShu Contributors",
+  "main": "packages/overlay/src/main.cjs",
+  "license": "MIT",
+  "scripts": {
+    "bridge": "node packages/bridge/src/index.mjs",
+    "overlay": "npm --prefix packages/overlay start",
+    "dev": "npm --prefix packages/overlay start",
+    "test": "node --test packages/bridge/test/bridge.test.mjs",
+    "dist": "electron-builder --win nsis --x64",
+    "dist:dir": "electron-builder --win --x64 --dir"
+  },
+  "dependencies": {
+    "unpdf": "^3.1.0"
+  },
+  "devDependencies": {
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.wenshu.desktop",
+    "productName": "WenShu",
+    "copyright": "Copyright © 2026 WenShu Contributors",
+    "electronVersion": "35.7.5",
+    "electronDist": "packages/overlay/node_modules/electron/dist",
+    "asar": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "config.example.json",
+      "LICENSE",
+      "assets/**/*",
+      "packages/bridge/src/**/*",
+      "packages/overlay/src/**/*",
+      "plugins/**/*",
+      "node_modules/unpdf/**/*",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/*.map"
+    ],
+    "win": {
+      "icon": "assets/wenshu-icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "WenShu-Setup-${version}-win-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "文枢 WenShu",
+      "installerIcon": "assets/wenshu-icon.ico",
+      "uninstallerIcon": "assets/wenshu-icon.ico",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
